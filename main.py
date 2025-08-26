@@ -1,23 +1,23 @@
-# main.py (Corrected Version)
+#main.py
 
 import os
 from flask import Flask, request, jsonify, render_template
 from groq import Groq
 from dotenv import load_dotenv
 
-# Load environment variables from .env file
+
 load_dotenv()
 
 app = Flask(__name__)
 
-# --- Groq API Call Function (Now Synchronous) ---
+
 def ask_groq(prompt: str, api_key: str) -> str:
     """
     Sends a prompt to the Groq API and returns the model's response.
     """
     try:
         client = Groq(api_key=api_key)
-        # REMOVED 'await' from the next line
+        
         response = client.chat.completions.create(
             messages=[
                 {
@@ -29,19 +29,19 @@ def ask_groq(prompt: str, api_key: str) -> str:
                     "content": prompt,
                 }
             ],
-            model="llama3-70b-8192", # Or use "mixtral-8x7b-32768"
+            model="llama3-70b-8192", 
         )
         return response.choices[0].message.content
     except Exception as e:
         print(f"An error occurred: {e}")
         return f"Groq API error: {str(e)}"
 
-# --- Research Generation Pipeline (Now Synchronous) ---
+
 def generate_report(topic: str, api_key: str) -> str:
     """
     Generates a detailed research report on a given topic using a two-step process.
     """
-    # 1. Initial Draft Generation
+    
     base_prompt = f"""Generate a detailed research report on the topic: "{topic}".
     
     The report should include:
@@ -57,10 +57,11 @@ def generate_report(topic: str, api_key: str) -> str:
     """
     
     print("Generating initial report...")
-    # REMOVED 'await' from the next line
-    initial_report = ask_groq(base_prompt, api_key)
     
-    # 2. Enhancement and Refinement
+    initial_report = ask_groq(base_prompt, api_key)
+
+
+
     enhancement_prompt = f"""Here is an initial research report on "{topic}":
 
     {initial_report}
@@ -77,12 +78,12 @@ def generate_report(topic: str, api_key: str) -> str:
     """
     
     print("Enhancing the report...")
-    # REMOVED 'await' from the next line
+    
     enhanced_report = ask_groq(enhancement_prompt, api_key)
     
     return enhanced_report
 
-# --- Flask Routes ---
+
 @app.route('/')
 def index():
     """Renders the main HTML page."""
@@ -101,7 +102,7 @@ def generate():
         if not api_key:
             return jsonify({"error": "GROQ_API_KEY is not set."}), 500
 
-        # Run the synchronous function directly
+        
         report = generate_report(topic, api_key)
         
         return jsonify({"report": report})
